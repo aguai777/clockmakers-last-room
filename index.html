@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Clockmaker's Last Room — Escape Room</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#14100d;color:#f3e7cf}
+  header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#211912;border-bottom:2px solid #8a6a3b}
+  h1{font-size:22px;margin:0;letter-spacing:.5px} .hud{display:flex;gap:16px;font-size:15px}
+  button{font-family:inherit;cursor:pointer;background:#8a6a3b;color:#fff8e7;border:1px solid #c9a45c;border-radius:8px;padding:7px 14px}
+  button:hover{background:#a37f47}
+  #room{position:relative;max-width:1180px;margin:18px auto;aspect-ratio:16/9;min-height:520px;border:4px solid #5b4226;border-radius:14px;overflow:hidden;
+    background:linear-gradient(#3d4a5c 0 62%,#5a4030 62% 63%,#6f5138 63%);box-shadow:0 18px 50px #000a}
+  .wallpaper{position:absolute;inset:0 0 37% 0;background:repeating-linear-gradient(90deg,#42536a 0 46px,#3a4a60 46px 92px);opacity:.85}
+  .floor{position:absolute;left:0;right:0;bottom:0;height:37%;background:repeating-linear-gradient(90deg,#6f5138 0 90px,#654a33 90px 180px);transform:perspective(400px) rotateX(18deg);transform-origin:bottom}
+  .rug{position:absolute;left:34%;bottom:5%;width:34%;height:15%;background:radial-gradient(ellipse,#8e3b3b 55%,#6e2b2b 56% 72%,#c9a45c 73% 76%,transparent 77%);border-radius:50%}
+  .hot{position:absolute;background:none;border:2px solid transparent;border-radius:10px;padding:0;color:inherit}
+  .hot:hover,.hot:focus-visible{border-color:#ffd98a;outline:none;filter:brightness(1.12)}
+  .label{position:absolute;left:50%;bottom:-24px;transform:translateX(-50%);background:#000c;padding:2px 9px;border-radius:20px;font-size:13px;white-space:nowrap;opacity:0;transition:.15s}
+  .hot:hover .label,.hot:focus-visible .label{opacity:1}
+  /* window */
+  #window{left:4%;top:7%;width:19%;height:42%;background:linear-gradient(#0d1b33,#27436b);border:8px solid #4c3822;border-radius:6px}
+  #window:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent 48%,#4c3822 48% 52%,transparent 52%),linear-gradient(transparent 48%,#4c3822 48% 52%,transparent 52%)}
+  .moon{position:absolute;right:14%;top:10%;width:44px;height:44px;border-radius:50%;background:#f6ead0;box-shadow:0 0 26px #f6ead0}
+  .stars{position:absolute;left:8%;top:8%;color:#ffe9a8;font-size:17px;letter-spacing:7px;line-height:1.7;text-shadow:0 0 6px #ffe9a8}
+  /* painting */
+  #painting{left:29%;top:8%;width:22%;height:34%;background:linear-gradient(#d9b878,#b98d4f);border:10px solid #7a5a2e;border-radius:4px}
+  #painting .scene{position:absolute;inset:6%;background:linear-gradient(#f2c879 0 55%,#7d8f57 55%);overflow:hidden}
+  .crows{position:absolute;top:12%;left:12%;font-size:30px;color:#26221d;letter-spacing:16px}
+  .tree{position:absolute;bottom:8%;left:44%;width:12px;height:52%;background:#5b4226}.tree:before{content:"";position:absolute;left:-42px;top:-58px;width:96px;height:96px;border-radius:50%;background:#4d6b3a}
+  /* clock */
+  #clock{left:56%;top:6%;width:11%;aspect-ratio:1;border-radius:50%;background:#f3e7cf;border:9px solid #7a5a2e;color:#33261a}
+  #clock .face{position:absolute;inset:7%;border-radius:50%;border:2px solid #b99b67}
+  .hand{position:absolute;left:50%;bottom:50%;transform-origin:bottom;background:#33261a;border-radius:4px}
+  .hour{width:6px;height:27%;transform:translateX(-50%) rotate(257.5deg)} .minute{width:4px;height:38%;transform:translateX(-50%) rotate(210deg)}
+  #clock b{position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5px;border-radius:50%;background:#8a6a3b}
+  #clock span{position:absolute;font-weight:bold} .n12{top:5%;left:47%}.n3{right:7%;top:45%}.n6{bottom:5%;left:47%}.n9{left:7%;top:45%}
+  /* door */
+  #door{right:4%;top:9%;width:15%;height:63%;background:linear-gradient(90deg,#5d4128,#77552f 50%,#5d4128);border:8px solid #45301d;border-radius:8px 8px 0 0}
+  #door:before{content:"";position:absolute;inset:8% 14% 52%;border:4px solid #45301d}#door:after{content:"";position:absolute;inset:55% 14% 9%;border:4px solid #45301d}
+  .knob{position:absolute;left:12%;top:49%;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffe2a0,#b8862e);z-index:2}
+  .keyhole{position:absolute;left:14%;top:55%;font-size:20px;color:#2c1e10;z-index:2}
+  /* desk + drawer */
+  #desk{left:25%;bottom:17%;width:31%;height:25%}
+  .desktop{position:absolute;left:0;right:0;top:0;height:16%;background:#7a5636;border-radius:6px}
+  .deskbody{position:absolute;left:4%;right:4%;top:16%;bottom:0;background:#65462c}
+  #drawer{position:absolute;left:8%;top:26%;width:38%;height:34%;background:#77552f;border:3px solid #4c3822;border-radius:5px}
+  #drawer:after{content:"●";position:absolute;left:46%;top:34%;color:#e8c87e}
+  #cabinet{position:absolute;right:8%;top:26%;width:38%;height:58%;background:#77552f;border:3px solid #4c3822;border-radius:5px}
+  #cabinet:after{content:"🔒";position:absolute;left:40%;top:38%;font-size:22px}
+  .lamp{position:absolute;right:6%;top:-46%;font-size:52px;filter:drop-shadow(0 0 18px #ffd98a)}
+  .books{position:absolute;left:5%;top:-34%;font-size:40px}
+  /* safe + plant */
+  #safe{left:5%;bottom:16%;width:15%;height:24%;background:linear-gradient(145deg,#4c545e,#2f353c);border:5px solid #1f242a;border-radius:10px}
+  .dial{position:absolute;left:31%;top:24%;width:38%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#d7dde5 0 18%,#7d8794 19% 55%,#39414b 56%);border:3px solid #14181d}
+  .dial:after{content:"";position:absolute;left:48%;top:4%;width:4px;height:42%;background:#ffd98a;transform-origin:bottom;transform:rotate(35deg)}
+  #plant{left:60%;bottom:15%;width:9%;height:27%;font-size:74px;text-align:center}
+  #plant small{display:block;font-size:26px;margin-top:-26px}
+  #rugBtn{left:38%;bottom:4%;width:26%;height:11%}
+  footer{max-width:1180px;margin:0 auto 22px;padding:0 4px}
+  #msg{background:#211912;border:1px solid #8a6a3b;border-radius:10px;padding:14px 18px;font-size:17px;min-height:56px}
+  #inv{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+  .slot{min-width:118px;padding:10px 14px;border:2px dashed #8a6a3b;border-radius:10px;background:#1c150f;font-size:16px}
+  .slot.sel{border-style:solid;border-color:#ffd98a;background:#3a2b17}
+  .empty{opacity:.45}
+  dialog{background:#2a1f14;color:#f3e7cf;border:2px solid #c9a45c;border-radius:14px;padding:24px;max-width:420px;width:92%}
+  dialog::backdrop{background:#000a}
+  .pad{display:grid;grid-template-columns:repeat(3,64px);gap:9px;justify-content:center;margin:16px 0}
+  .pad button{font-size:21px;padding:13px 0}
+  #codeView,#dialView{text-align:center;font-size:34px;letter-spacing:14px;background:#14100d;border-radius:9px;padding:8px;min-height:58px}
+  .dialRow{display:flex;justify-content:center;gap:18px;margin:18px 0}.dialRow label{text-align:center}
+  .dialRow input{width:64px;font-size:30px;text-align:center;padding:8px;border-radius:9px;border:2px solid #8a6a3b;background:#14100d;color:#ffd98a}
+  .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  #win{text-align:center} #win h2{font-size:34px;color:#ffd98a}
+  @media(max-width:760px){#room{min-height:430px}h1{font-size:17px}.lamp{font-size:34px}.books{font-size:27px}#plant{font-size:46px}}
+</style>
+</head>
+<body>
+<header>
+  <h1>🕰️ The Clockmaker's Last Room</h1>
+  <div class="hud"><span>⏱ <span id="time">00:00</span></span><span>Moves: <span id="moves">0</span></span>
+  <button id="hintBtn">Hint</button><button id="resetBtn">Reset</button></div>
+</header>
+
+<main id="room" aria-label="One escape room">
+  <div class="wallpaper"></div><div class="floor"></div><div class="rug"></div>
+
+  <button class="hot" id="window" data-act="window"><span class="moon"></span><span class="stars">✦ ✦ ✦<br>✦ ✦ ✦ ✦</span><span class="label">Window</span></button>
+
+  <button class="hot" id="painting" data-act="painting"><span class="scene"><span class="crows">🐦‍⬛🐦‍⬛🐦‍⬛</span><span class="tree"></span></span><span class="label">Painting</span></button>
+
+  <button class="hot" id="clock" data-act="clock"><span class="face"></span><span class="n12">12</span><span class="n3">3</span><span class="n6">6</span><span class="n9">9</span>
+    <span class="hand hour"></span><span class="hand minute"></span><b></b><span class="label">Stopped clock</span></button>
+
+  <button class="hot" id="door" data-act="door"><span class="knob"></span><span class="keyhole">⚿</span><span class="label">Locked door</span></button>
+
+  <div id="desk">
+    <div class="desktop"></div><div class="deskbody"></div>
+    <span class="books">📚</span><span class="lamp">🛋️</span>
+    <button class="hot" id="drawer" data-act="drawer" style="position:absolute"><span class="label">Keypad drawer</span></button>
+    <button class="hot" id="cabinet" data-act="cabinet" style="position:absolute"><span class="label">Cabinet</span></button>
+  </div>
+
+  <button class="hot" id="safe" data-act="safe"><span class="dial"></span><span class="label">Dial safe</span></button>
+  <button class="hot" id="plant" data-act="plant">🪴<small>🌸</small><span class="label">Plant</span></button>
+  <button class="hot" id="rugBtn" data-act="rug"><span class="label">Rug</span></button>
+</main>
+
+<footer>
+  <div id="msg">The clockmaker locked you in at closing time. Three locks stand between you and the street: a keypad drawer, a locked cabinet, and a dial safe. The room itself is the clue sheet — look carefully before you touch anything.</div>
+  <div id="inv"><strong>Inventory:</strong><span class="empty" id="invEmpty">empty — click objects in the room</span></div>
+</footer>
+
+<dialog id="keypadDlg">
+  <h2>Keypad drawer</h2><p>Three digits. The clockmaker trusted one moment above all others.</p>
+  <div id="codeView">···</div>
+  <div class="pad" id="pad"></div>
+  <div class="row"><button id="padClear">Clear</button><button data-close>Step back</button></div>
+</dialog>
+
+<dialog id="dialDlg">
+  <h2>Dial safe</h2><p>Three numbers, in the order the room shows them: sky, window, earth.</p>
+  <div class="dialRow">
+    <label>First<input id="d1" type="number" min="0" max="9" value="0"></label>
+    <label>Second<input id="d2" type="number" min="0" max="9" value="0"></label>
+    <label>Third<input id="d3" type="number" min="0" max="9" value="0"></label>
+  </div>
+  <div class="row"><button id="dialTry">Turn the dial</button><button data-close>Step back</button></div>
+</dialog>
+
+<dialog id="win">
+  <h2>🚪 You escaped!</h2><p id="winText"></p>
+  <div class="row"><button onclick="location.reload()">Play again</button></div>
+</dialog>
+
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const state={inv:[],sel:null,moves:0,hints:0,start:Date.now(),drawer:false,cabinet:false,safe:false,code:""};
+const NAMES={silver:"🗝️ Silver key",note:"📜 Torn note",gold:"🔑 Golden door key"};
+function say(t){$("msg").textContent=t}
+function move(){state.moves++;$("moves").textContent=state.moves}
+function add(item){if(!state.inv.includes(item)){state.inv.push(item);renderInv()}}
+function renderInv(){
+  document.querySelectorAll(".slot").forEach(e=>e.remove());
+  $("invEmpty").style.display=state.inv.length?"none":"";
+  for(const item of state.inv){
+    const b=document.createElement("button");b.className="slot"+(state.sel===item?" sel":"");b.textContent=NAMES[item];
+    b.onclick=()=>{state.sel=state.sel===item?null:item;renderInv();
+      say(state.sel?NAMES[item]+" selected. Now click where it belongs.":"Put it away.")};
+    $("inv").appendChild(b);
+  }
+}
+setInterval(()=>{const s=Math.floor((Date.now()-state.start)/1000);
+  $("time").textContent=String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0")},500);
+
+const actions={
+  window(){say("Seven stars prick the night sky above the rooftops. Someone has circled them in chalk on the glass — counted, deliberately.")},
+  painting(){say("An old orchard painting. Three crows sit on the bare branch, all facing the same way, like a number waiting to be read.")},
+  clock(){say("The wall clock stopped at 8:35. Under it, scratched into the frame: “the moment everything stopped.”")},
+  plant(){say("A stubborn little plant with exactly one pink flower. One. It feels pointed, somehow.")},
+  rug(){say("Under the rug: dust, a lost button, and the faint outline of where a second rug used to be. Nothing useful.")},
+  drawer(){
+    if(state.drawer){say("The drawer hangs open and empty now.");return}
+    state.code="";$("codeView").textContent="···";$("keypadDlg").showModal();
+  },
+  cabinet(){
+    if(state.cabinet){say("Inside the cabinet: empty shelves and the smell of machine oil.");return}
+    if(state.sel!=="silver"){say("A sturdy cabinet with a silver keyhole. It will not budge by hand.");return}
+    state.cabinet=true;state.sel=null;renderInv();add("note");
+    say("The silver key turns with a sigh. Inside lies a torn note: “Sky first, then the window, then the earth. Count what the room shows you.”");
+  },
+  safe(){
+    if(state.safe){say("The safe stands open. Velvet lining, nothing left inside.");return}
+    $("dialDlg").showModal();
+  },
+  door(){
+    if(state.sel!=="gold"){say("The street door. A golden keyhole, and beyond it, freedom and fresh air. You need the golden key.");return}
+    const s=Math.floor((Date.now()-state.start)/1000);
+    $("winText").textContent=`The golden key turns, the bolt slides home, and cold night air rushes in. You escaped in ${Math.floor(s/60)}m ${s%60}s, ${state.moves} moves, ${state.hints} hint(s) used. The clock, somewhere behind you, ticks once — approvingly.`;
+    $("win").showModal();
+  }
+};
+document.querySelectorAll("[data-act]").forEach(el=>el.addEventListener("click",()=>{move();actions[el.dataset.act]()}));
+document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+
+for(const n of [1,2,3,4,5,6,7,8,9,0]){
+  const b=document.createElement("button");b.textContent=n;
+  b.onclick=()=>{if(state.code.length>=3)return;state.code+=n;
+    $("codeView").textContent=state.code.padEnd(3,"·");
+    if(state.code.length===3)setTimeout(tryCode,220)};
+  $("pad").appendChild(b);
+}
+$("padClear").onclick=()=>{state.code="";$("codeView").textContent="···"};
+function tryCode(){
+  if(state.code==="835"){
+    state.drawer=true;$("keypadDlg").close();add("silver");
+    say("8-3-5. The drawer clicks open. Inside, on green felt: a silver key. Taken.");
+  }else{
+    say("The keypad buzzes, unimpressed. Wrong moment.");state.code="";$("codeView").textContent="···";
+  }
+}
+$("dialTry").onclick=()=>{
+  const v=[$("d1").value,$("d2").value,$("d3").value].join("");
+  if(v==="371"){
+    state.safe=true;$("dialDlg").close();add("gold");
+    say("3 crows, 7 stars, 1 flower. The dial settles, the safe door swings wide — and there it is: the golden door key. Taken.");
+  }else say("The dial spins and stops with a dull clunk. Count again: sky, window, earth.");
+};
+const HINTS=[
+  "Start with the clock. When did everything stop? Three digits, hour then minutes.",
+  "The drawer code is the stopped time: 8:35 → 835. The silver key opens the cabinet.",
+  "The note says: sky, window, earth. Crows in the painting, stars at the window, flowers on the plant.",
+  "Safe code: 3 crows, 7 stars, 1 flower → 371. Take the golden key to the door — select it in your inventory first."
+];
+$("hintBtn").onclick=()=>{say("💡 "+HINTS[Math.min(state.hints,HINTS.length-1)]);state.hints++};
+$("resetBtn").onclick=()=>location.reload();
+</script>
+</body>
+</html>
