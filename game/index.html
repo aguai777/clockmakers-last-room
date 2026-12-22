@@ -184,6 +184,7 @@ const actions={
   }
 };
 document.querySelectorAll("[data-act]").forEach(el=>el.addEventListener("click",()=>{move();actions[el.dataset.act]()}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")document.querySelectorAll("dialog[open]").forEach(d=>d.close())});
 document.querySelectorAll("[data-close]").forEach(b=>b.onclick=()=>b.closest("dialog").close());
 
 for(const n of [1,2,3,4,5,6,7,8,9,0]){
